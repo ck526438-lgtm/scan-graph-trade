@@ -22,3 +22,11 @@ def test_mt5_eurusd_m5_capture():
     # aucune bougie dans la zone transparente à droite du graphique
     assert max(c.x for c in res.candles) < 1505
     assert len(res.patterns) < 0.3 * len(res.candles)
+    # analyse technique complète
+    assert res.trend is not None
+    assert res.indicators is not None and res.indicators.atr14
+    assert res.trade_plan is not None
+    assert -100 <= res.score <= 100
+    assert res.levels
+    assert res.trendlines
+    assert all(p.end_index < len(res.candles) for p in res.chart_patterns)

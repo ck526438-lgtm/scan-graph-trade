@@ -16,6 +16,17 @@ except ImportError:  # pragma: no cover
     pytesseract = None
 
 _NUMBER = re.compile(r"^-?\d{1,7}(?:[.,]\d{1,6})?$")
+_INSTRUMENT = re.compile(
+    r"\b([A-Z]{2,6}(?:[./][A-Z]{2,4})?)\s*[,;: ]\s*"
+    r"(MN1|MN|W1|D1|H12|H8|H6|H4|H3|H2|H1|M30|M20|M15|M10|M5|M3|M2|M1)\b"
+)
+
+
+def parse_instrument(texts: list[str]) -> tuple[str | None, str | None]:
+    """Devine le symbole et l'unité de temps depuis l'en-tête (ex. ``EURUSD,M5``)."""
+    joined = " ".join(texts).upper()
+    match = _INSTRUMENT.search(joined)
+    return (match.group(1), match.group(2)) if match else (None, None)
 
 
 @dataclass(frozen=True)

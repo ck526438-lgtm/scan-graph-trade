@@ -9,9 +9,12 @@ from . import __version__
 from .analyzer import analyze_file
 from .detection import PROFILE_NAMES
 from .export import export_csv, export_json
+from .report import format_report
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # accents et symboles sur les consoles Windows
     parser = argparse.ArgumentParser(
         prog="sgt", description="Scan Graph Trade — analyse de captures de graphiques"
     )
@@ -31,23 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "analyze":
         res = analyze_file(args.image, use_ocr=not args.no_ocr, profile=args.profile)
-        print(f"Source       : {res.source}")
-        print(f"Profil       : {res.profile}")
-        print(f"Bougies      : {len(res.candles)}  (axe calibré : {'oui' if res.calibrated else 'non'})")
-        print(f"Figures      : {len(res.patterns)}")
-        counts: dict[str, int] = {}
-        for p in res.patterns:
-            counts[p.name] = counts.get(p.name, 0) + 1
-        if counts:
-            print("  " + ", ".join(f"{n} x{k}" for n, k in sorted(counts.items(), key=lambda kv: -kv[1])))
-        start = len(res.candles) - args.last if args.last else 0
-        shown = [p for p in res.patterns if p.index >= start]
-        if args.last and shown:
-            print(f"Sur les {args.last} dernières bougies :")
-        for p in shown:
-            print(f"  - #{p.index:<4} {p.name:<22} {p.direction:<8} {p.confidence:.0%}")
+        print(format_report(res, last=args.last))
         if args.json:
-            print(f"JSON  → {export_json(res, args.json)}")
+            print(f"\nJSON  → {export_json(res, args.json)}")
         if args.csv:
             print(f"CSV   → {export_csv(res, args.csv)}")
     return 0

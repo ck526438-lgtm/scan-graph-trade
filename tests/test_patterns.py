@@ -16,3 +16,10 @@ def test_doji():
 def test_hammer():
     c = Candle(0, 0, open=10.0, high=10.6, low=7.0, close=10.5, bullish=True)
     assert detect_patterns([c])[0].name == "hammer"
+
+
+def test_bullish_harami():
+    big = Candle(0, 0, open=100.0, high=102.0, low=90.0, close=91.0, bullish=False)
+    small = Candle(1, 10, open=94.0, high=96.0, low=93.0, close=95.0, bullish=True)
+    names = {p.name for p in detect_patterns([big, small])}
+    assert "bullish_harami" in names

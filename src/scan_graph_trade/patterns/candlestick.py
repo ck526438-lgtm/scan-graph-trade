@@ -49,6 +49,44 @@ def _strong(c: Candle, avg: float) -> bool:
     return c.body >= 0.8 * avg and c.body >= 0.5 * c.range
 
 
+def _harami(prev: Candle, cur: Candle, avg: float) -> PatternMatch | None:
+    """Petit corps contenu dans le grand corps précédent, de couleur opposée."""
+    if prev.bullish == cur.bullish or prev.body < 1.5 * avg or cur.body > 0.35 * prev.body:
+        return None
+    low, high = sorted((prev.open, prev.close))
+    if not (low <= min(cur.open, cur.close) and max(cur.open, cur.close) <= high):
+        return None
+    kind = "bullish" if cur.bullish else "bearish"
+    return PatternMatch(f"{kind}_harami", cur.index, kind, 0.6)
+
+
+def _piercing_dark_cloud(prev: Candle, cur: Candle, avg: float) -> PatternMatch | None:
+    """Pénétration haussière ou nuage noir : la bougie courante reprend plus de
+    la moitié du corps précédent, dans le sens opposé."""
+    if prev.body < 0.8 * avg or cur.body < 0.8 * avg:
+        return None
+    midpoint = (prev.open + prev.close) / 2
+    if not prev.bullish and cur.bullish and cur.open <= prev.close:
+        if midpoint < cur.close < prev.open:
+            return PatternMatch("piercing_line", cur.index, "bullish", 0.65)
+    if prev.bullish and not cur.bullish and cur.open >= prev.close:
+        if prev.close < cur.close < midpoint:
+            return PatternMatch("dark_cloud_cover", cur.index, "bearish", 0.65)
+    return None
+
+
+def _morning_evening_star(a: Candle, b: Candle, c: Candle, avg: float) -> PatternMatch | None:
+    """Étoile du matin / du soir : grande bougie, indécision, bougie de retour."""
+    if a.body < 0.8 * avg or c.body < 0.8 * avg or b.body > 0.4 * avg:
+        return None
+    a_mid = (a.open + a.close) / 2
+    if not a.bullish and c.bullish and max(b.open, b.close) < a.close and c.close > a_mid:
+        return PatternMatch("morning_star", c.index, "bullish", 0.7)
+    if a.bullish and not c.bullish and min(b.open, b.close) > a.close and c.close < a_mid:
+        return PatternMatch("evening_star", c.index, "bearish", 0.7)
+    return None
+
+
 def _three_soldiers_crows(a: Candle, b: Candle, c: Candle, avg: float) -> PatternMatch | None:
     if not all(_strong(x, avg) for x in (a, b, c)):
         return None
@@ -77,6 +115,9 @@ def detect_patterns(candles: list[Candle]) -> list[PatternMatch]:
         add(_doji(c, avg) or _hammer_family(c, avg))
         if i >= 1:
             add(_engulfing(candles[i - 1], c, avg))
+            add(_harami(candles[i - 1], c, avg))
+            add(_piercing_dark_cloud(candles[i - 1], c, avg))
         if i >= 2:
             add(_three_soldiers_crows(candles[i - 2], candles[i - 1], c, avg), span=3)
+            add(_morning_evening_star(candles[i - 2], candles[i - 1], c, avg), span=3)
     return out
