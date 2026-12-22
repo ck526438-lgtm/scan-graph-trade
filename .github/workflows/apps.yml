@@ -136,3 +136,5 @@ jobs:
             - **Android** : `ScanGraphTrade.apk` — ouvrez le fichier sur le téléphone et autorisez l'installation depuis cette source (Android 7 ou plus récent).
 
             Tout est analysé **sur l'appareil**, hors ligne. Analyse automatique à but informatif, pas un conseil en investissement.
+
+            Depuis la v0.5, la lecture ajoute une note de précision (A à D), la structure majeure, les divergences, les balayages de liquidité, les déséquilibres, les order blocks, Fibonacci et le stochastique. La réussite historique affichée reste le taux mesuré, pas une promesse de gain.

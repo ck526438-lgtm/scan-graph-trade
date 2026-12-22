@@ -65,6 +65,12 @@
     .factor { grid-template-columns: 1fr 60px; }
   }
   .hidden { display: none; }
+  .grade { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 800; border-radius: 8px;
+           padding: 1px 8px; margin-right: 8px; }
+  .grade.A { background: rgba(47,196,107,.16); color: var(--green); }
+  .grade.B { background: rgba(30,140,255,.16); color: var(--blue); }
+  .grade.C { background: rgba(255,140,30,.16); color: var(--orange); }
+  .grade.D { background: rgba(239,74,74,.16); color: var(--red); }
 </style>
 </head>
 <body>
@@ -112,6 +118,9 @@
       <div class="muted" id="probTxt"></div>
       <h3>Fiabilité mesurée</h3>
       <div class="muted" id="reliability"></div>
+      <h3>Précision de lecture</h3>
+      <div id="precision"><span class="grade" id="grade">—</span><span class="muted" id="precisionTxt"></span></div>
+      <ul id="findings"></ul>
       <div id="planBox"><h3>Plan de trade</h3><table id="plan"></table></div>
       <h3>Scénarios</h3>
       <ul><li id="main"></li><li id="alt"></li></ul>
@@ -193,6 +202,19 @@ function render(d) {
   $("probTxt").textContent = `${f.probability_up.toFixed(0)} % de chances estimées que le prochain mouvement significatif soit haussier` +
     (Math.abs(f.probability_up - 50) < 5 ? " (proche de 50 % : pas d'avantage statistique mesuré)" : "");
   $("reliability").textContent = (f.reliability && f.reliability.note) || "";
+  const p = a.precision || {};
+  const g = $("grade");
+  g.textContent = p.grade || "—";
+  g.className = "grade " + (p.grade || "");
+  const bits = [];
+  if (p.score != null) bits.push(`${Number(p.score).toFixed(0)}/100`);
+  if (p.headline) bits.push(p.headline);
+  if (p.major_bias) bits.push(`structure majeure ${p.major_bias}`);
+  if (p.location && p.location !== "—") bits.push(`zone ${p.location}`);
+  if (p.fib_retracement != null) bits.push(`Fibonacci ${(p.fib_retracement * 100).toFixed(0)} %`);
+  $("precisionTxt").textContent = bits.join(" · ");
+  $("findings").innerHTML = (p.findings || []).slice(0, 6).map(x => `<li>${esc(x)}</li>`).join("")
+    || "<li class='muted'>Pas de signal institutionnel supplémentaire.</li>";
   $("main").textContent = f.main_scenario; $("alt").textContent = f.alt_scenario;
   $("summary").textContent = f.summary;
   $("planBox").classList.toggle("hidden", !f.plan);

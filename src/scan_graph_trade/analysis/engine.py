@@ -22,6 +22,7 @@ from ..patterns.candlestick import LABELS_FR
 from .chart_patterns import ChartPattern, TrendLine, detect_chart_patterns, trend_lines
 from .indicators import atr, bollinger, ema, last, macd, ohlc, rsi
 from .levels import Level, find_levels, nearest
+from .precision import PrecisionReading, grade_reading, professional_signals
 from .structure import StructureBreak, Swing, TrendInfo, structure_breaks, trend_info, zigzag
 
 BUY_THRESHOLD = 25
@@ -90,6 +91,7 @@ class TechnicalAnalysis:
     indicators: dict
     factors: list[Factor]
     forecast: Forecast
+    precision: PrecisionReading
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -110,7 +112,7 @@ def analyze_technicals(res: AnalysisResult) -> TechnicalAnalysis | None:
     candles = res.candles
     if len(candles) < 5:
         return None
-    _, h, lo, c = ohlc(candles)
+    o, h, lo, c = ohlc(candles)
     n = len(c)
     atr_series = atr(h, lo, c, 14)
     a = last(atr_series) or float(np.mean(h - lo)) or 1.0
@@ -124,7 +126,8 @@ def analyze_technicals(res: AnalysisResult) -> TechnicalAnalysis | None:
     lines = trend_lines(swings, c, a)
     charts = detect_chart_patterns(swings, c, a)
 
-    r = last(rsi(c, 14))
+    rsi_s = rsi(c, 14)
+    r = last(rsi_s)
     m_line, m_sig, m_hist = macd(c)
     hist_now, hist_prev = last(m_hist), (float(m_hist[-2]) if n > 2 and not np.isnan(m_hist[-2]) else None)
     bb_lo, bb_mid, bb_up = bollinger(c, 20)
@@ -255,9 +258,25 @@ def analyze_technicals(res: AnalysisResult) -> TechnicalAnalysis | None:
             add(Factor("Ligne de tendance", -0.5, 0.8,
                        f"Prix sous l'oblique de résistance ({tl.touches} contacts)"))
 
+    pro_signals, ctx = professional_signals(
+        h, lo, c, o, a, rsi_s, m_hist, swings, trend.adx, trend.direction)
+    for sig in pro_signals:
+        add(Factor(sig.name, sig.vote, sig.weight, sig.detail))
+    indicators["stoch_k"] = ctx["stochastic_k"]
+    indicators["stoch_d"] = ctx["stochastic_d"]
+
     forecast = _forecast(res, factors, trend, price, a, swings, sup, resi, n, r)
+    grade, gscore, headline = grade_reading(
+        n=n, calibrated=res.calibrated, pitch=getattr(res, "candle_pitch", None),
+        n_swings=len(swings), adx_value=trend.adx, factors=factors)
+    if grade == "D":
+        forecast.warnings.append(
+            "Précision de lecture faible : trop peu d'information sur la capture pour un avis ferme.")
+    precision = PrecisionReading(
+        grade, gscore, headline, ctx["major_bias"], ctx["location"],
+        ctx["stochastic_k"], ctx["stochastic_d"], ctx["fib_retracement"], ctx["findings"])
     return TechnicalAnalysis(price, a, trend, swings, breaks, levels, lines, charts, indicators,
-                             factors, forecast)
+                             factors, forecast, precision)
 
 
 def _forecast(res, factors, trend, price, a, swings, sup, resi, n, r) -> Forecast:

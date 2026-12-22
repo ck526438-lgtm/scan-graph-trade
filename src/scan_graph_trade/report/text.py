@@ -41,6 +41,23 @@ def render_report(res: AnalysisResult, markdown: bool = False) -> str:
         for k, (tp, rr) in enumerate(zip(p["take_profits"], p["risk_reward"], strict=False), 1):
             lines.append(f"{B}Objectif {k} : {res.fmt(tp)}  (R:R {rr:.1f})")
 
+    prec = ta.get("precision")
+    if prec:
+        lines.append(H("PRÉCISION DE LECTURE"))
+        lines.append(f"{B}Note {prec['grade']} ({prec['score']:.0f}/100) — {prec['headline']}")
+        lines.append(f"{B}Cette note juge la qualité de la lecture (netteté de la capture, nombre de bougies, "
+                     "concordance des outils). Ce n'est pas une probabilité de gain.")
+        lines.append(f"{B}Structure majeure : {prec['major_bias']} · zone : {prec['location']}")
+        if prec.get("fib_retracement") is not None:
+            lines.append(f"{B}Retracement Fibonacci du dernier élan : {prec['fib_retracement']:.0%}")
+        if prec.get("stochastic_k") is not None:
+            kd = f"{prec['stochastic_k']:.0f}"
+            if prec.get("stochastic_d") is not None:
+                kd += f" / %D {prec['stochastic_d']:.0f}"
+            lines.append(f"{B}Stochastique %K {kd}")
+        for finding in prec.get("findings") or []:
+            lines.append(f"{B}{finding}")
+
     t = ta["trend"]
     lines.append(H("TENDANCE & STRUCTURE"))
     lines.append(f"{B}Tendance {t['direction']} — force {t['strength']:.0%}, structure {t['structure']}"
@@ -83,6 +100,8 @@ def render_report(res: AnalysisResult, markdown: bool = False) -> str:
             parts.append(f"{lbl} {res.fmt(ind[k])}")
     if ind["macd_hist"] is not None:
         parts.append(f"MACD hist {'+' if ind['macd_hist'] > 0 else '-'}")
+    if ind.get("stoch_k") is not None:
+        parts.append(f"Stoch %K {ind['stoch_k']:.0f}")
     lines.append(B + " · ".join(parts))
     for ov in res.overlays:
         lines.append(f"{B}Courbe {ov.color} détectée sur la capture (moyenne mobile probable)")

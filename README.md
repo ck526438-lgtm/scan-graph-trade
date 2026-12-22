@@ -13,7 +13,7 @@
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-blue">
   <img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-4.x-orange">
   <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-green">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.4.0-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.5.0-blue">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-.exe-0078D6">
   <img alt="Android" src="https://img.shields.io/badge/Android-.apk-3DDC84">
 </p>
@@ -60,6 +60,7 @@ Les deux applications analysent **sur l'appareil, hors ligne** : aucune capture 
 | 📊 **Figures chartistes** | Double sommet/creux, tête-épaules (et inversée), triangles, biseaux, canaux, rectangle — avec ligne de cou et objectif | ✅ |
 | 📈 **Indicateurs** | EMA 20/50/200, RSI, MACD, ATR, ADX, Bollinger recalculés + moyennes mobiles **lues sur la capture** | ✅ |
 | 🎯 **Pronostic** | Confluence pondérée → ACHAT / VENTE / ATTENDRE, confiance, plan de trade, scénarios, avertissements | ✅ |
+| 🎯 **Précision pro** | Note de lecture A–D, structure majeure, divergences RSI/MACD, liquidité, FVG, order blocks, Fibonacci, stochastique | ✅ |
 | 🖼️ **Annotation** | Zones, obliques, pivots, figures, entrée / SL / TP dessinés sur la capture | ✅ |
 | 🖥️ **Interface web** | Glisser-déposer ou Ctrl+V d'une capture, rapport complet, exports | ✅ |
 | 🪟 **Application Windows** | `ScanGraphTrade.exe` autonome, fenêtre native, Tesseract embarqué | ✅ |
@@ -187,10 +188,17 @@ Comme un analyste, le moteur ne se fie jamais à un seul signal. Chaque facteur 
 | Emplacement (support / résistance à moins d'1 ATR) | 1,2 | acheter les supports, vendre les résistances |
 | RSI, MACD | 1,0 | momentum, surachat / survente |
 | Courbe tracée sur la capture, obliques, Bollinger | 0,6 – 0,8 | confirmation |
+| Structure majeure (zigzag lent) | 1,35 | biais du graphique supérieur |
+| Divergence RSI / MACD | 1,45 / 1,0 | retournement, ou continuation si elle est cachée |
+| Balayage de liquidité | 1,35 | mèche au-delà d'un pivot puis rejet |
+| Order block, Fibonacci (zone dorée) | 1,15 / 1,2 | emplacement précis |
+| Déséquilibre, premium/discount, stochastique | 0,75 – 0,85 | contexte |
 
 Le score (−100 à +100) donne **ACHAT** au-delà de +25, **VENTE** en dessous de −25, **ATTENDRE** sinon (seuil relevé à 35 en range). Le **stop** est placé derrière le dernier pivot ou la zone (entre 0,8 et 3 ATR), les **objectifs** sur la prochaine zone puis à 1,5 R et 2,5 R. Des **avertissements** signalent les situations à risque : peu de bougies, ADX faible, RSI extrême, R:R insuffisant, axe non calibré.
 
 > Pour avoir de **vrais prix** (et non des pixels), laissez l'échelle des prix visible à droite de la capture : l'OCR la lit automatiquement.
+
+La **note de précision** (A à D) est séparée de la « réussite historique ». Elle dit si la capture est assez nette et si les outils racontent la même histoire. Une note A ne promet pas un trade gagnant : sur l'historique testé, le sens annoncé est juste un peu plus d'une fois sur deux et l'espérance reste proche de 0 R.
 
 ### En Python
 
@@ -278,7 +286,7 @@ artificielle. Le pronostic est une lecture technique structurée, pas une prédi
 Les deux applications sont construites automatiquement par GitHub Actions (`.github/workflows/apps.yml`) à chaque tag `v*` et publiées dans une Release :
 
 ```bash
-git tag v0.4.0 && git push origin v0.4.0
+git tag v0.5.0 && git push origin v0.5.0
 ```
 
 En local :

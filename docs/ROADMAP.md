@@ -28,7 +28,14 @@
 - [x] Application Android `.apk` (Python embarqué, OCR ML Kit hors ligne, partage d'images)
 - [x] Construction et publication automatiques (GitHub Actions → Releases)
 
-## v0.5 — Plateformes
+## v0.5 — Précision pro ✅
+- [x] Note de lecture A–D (qualité de la capture et concordance des outils, distincte du taux de réussite historique)
+- [x] Structure majeure (zigzag lent, comme un graphique supérieur)
+- [x] Divergences RSI et MACD, régulières et cachées
+- [x] Balayages de liquidité, déséquilibres (FVG), order blocks
+- [x] Fibonacci (zone dorée / prix étiré), premium / discount, stochastique
+
+## v0.6 — Plateformes
 - [ ] Profils TradingView, MT4, cTrader, applis mobiles de broker
 - [ ] Recadrage automatique de la zone graphique
 - [ ] Jeu de captures réelles annotées (vérité terrain) pour mesurer la précision

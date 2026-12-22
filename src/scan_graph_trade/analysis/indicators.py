@@ -106,6 +106,27 @@ def adx(high: np.ndarray, low: np.ndarray, close: np.ndarray, n: int = 14) -> np
     return out
 
 
+def stochastic(high: np.ndarray, low: np.ndarray, close: np.ndarray, n: int = 14, smooth: int = 3):
+    """Stochastique %K / %D. Les premières valeurs valent nan."""
+    k = np.full(len(close), np.nan)
+    if n <= 0 or len(close) < n:
+        return k, k.copy()
+    for i in range(n - 1, len(close)):
+        window_h = high[i - n + 1:i + 1]
+        window_l = low[i - n + 1:i + 1]
+        hh = float(window_h.max())
+        ll = float(window_l.min())
+        k[i] = 50.0 if hh <= ll else 100.0 * (float(close[i]) - ll) / (hh - ll)
+    d = np.full(len(close), np.nan)
+    if smooth <= 1:
+        return k, k.copy()
+    for i in range(n - 1 + smooth - 1, len(close)):
+        w = k[i - smooth + 1:i + 1]
+        if not np.isnan(w).any():
+            d[i] = float(w.mean())
+    return k, d
+
+
 def last(x: np.ndarray) -> float | None:
     """Dernière valeur définie de la série (ou None)."""
     v = x[~np.isnan(x)] if len(x) else x
